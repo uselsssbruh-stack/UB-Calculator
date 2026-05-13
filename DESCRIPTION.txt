@@ -1,0 +1,1 @@
+UB Calculator - A sleek, modern desktop calculator built with Electron. Features both basic and scientific modes, custom frameless design, calculation history, memory operations, and full keyboard support. Dark-themed UI with smooth animations and glass morphism effects. Perfect for everyday calculations and advanced mathematical functions.

@@ -1,0 +1,76 @@
+{
+    "name": "ub-calculator",
+    "version": "1.0.0",
+    "description": "UB Calculator - A full-fledged desktop calculator application",
+    "main": "main.js",
+    "scripts": {
+      "start": "electron .",
+      "build": "electron-builder --win --publish=never",
+      "build:portable": "electron-builder --win portable --publish=never",
+      "build:installer": "electron-builder --win nsis --publish=never",
+      "build:all": "electron-builder --win portable nsis --publish=never",
+      "dist": "electron-builder --publish=never"
+    },
+    "keywords": [
+      "calculator",
+      "electron",
+      "desktop",
+      "UB"
+    ],
+    "author": "Your Name",
+    "license": "MIT",
+    "devDependencies": {
+      "electron": "^27.0.0",
+      "electron-builder": "^24.6.4"
+    },
+    "build": {
+      "appId": "com.ub.calculator",
+      "productName": "UB Calculator",
+      "directories": {
+        "output": "dist"
+      },
+      "files": [
+        "main.js",
+        "renderer.js",
+        "styles.css",
+        "index.html",
+        "assets/**/*"
+      ],
+      "win": {
+        "target": [
+          {
+            "target": "portable",
+            "arch": ["x64"]
+          },
+          {
+            "target": "nsis",
+            "arch": ["x64"]
+          }
+        ],
+        "icon": "assets/icon.png",
+        "signingHashAlgorithms": null,
+        "signAndEditExecutable": false,
+        "requestedExecutionLevel": "asInvoker",
+        "publisherName": "UB Calculator",
+        "fileAssociations": [
+          {
+            "ext": "ubcalc",
+            "name": "UB Calculator File",
+            "description": "UB Calculator File",
+            "icon": "assets/icon.png"
+          }
+        ]
+      },
+      "nsis": {
+        "oneClick": false,
+        "allowToChangeInstallationDirectory": true,
+        "allowElevation": true,
+        "installerIcon": "assets/icon.ico",
+        "uninstallerIcon": "assets/icon.ico",
+        "installerHeaderIcon": "assets/icon.ico",
+        "createDesktopShortcut": true,
+        "createStartMenuShortcut": true,
+        "shortcutName": "UB Calculator"
+      }
+    }
+  }

@@ -1,0 +1,85 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  release:
+    runs-on: windows-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+        
+    - name: Install dependencies
+      run: npm ci
+      
+    - name: Build portable version
+      run: npm run build:portable
+      
+    - name: Build installer version
+      run: npm run build:installer
+      continue-on-error: true
+      
+    - name: Prepare release files
+      run: |
+        # Rename portable exe for clarity
+        if (Test-Path "dist/UB Calculator 1.0.0.exe") {
+          Rename-Item "dist/UB Calculator 1.0.0.exe" "UB-Calculator-1.0.0-Portable.exe"
+        }
+        
+        # Create ZIP of portable version
+        if (Test-Path "dist/UB-Calculator-1.0.0-Portable.exe") {
+          Compress-Archive -Path "dist/UB-Calculator-1.0.0-Portable.exe" -DestinationPath "dist/UB-Calculator-1.0.0-Portable.zip"
+        }
+        
+        # List all files
+        Get-ChildItem dist -Name
+      shell: powershell
+      
+    - name: Create Release
+      uses: softprops/action-gh-release@v1
+      if: startsWith(github.ref, 'refs/tags/')
+      with:
+        files: |
+          dist/UB-Calculator-1.0.0-Portable.exe
+          dist/UB-Calculator-1.0.0-Portable.zip
+          dist/UB Calculator Setup 1.0.0.exe
+        name: UB Calculator ${{ github.ref_name }}
+        body: |
+          ## 🧮 UB Calculator ${{ github.ref_name }}
+          
+          A beautiful, modern desktop calculator built with Electron.
+          
+          ### 📦 Download Options:
+          
+          - **🔧 Portable Version** (`UB-Calculator-1.0.0-Portable.exe`) - No installation required, run directly
+          - **📦 ZIP Package** (`UB-Calculator-1.0.0-Portable.zip`) - Portable version in ZIP format
+          - **💾 Installer** (`UB Calculator Setup 1.0.0.exe`) - Full installer with shortcuts and uninstaller
+          
+          ### ✨ Features:
+          - 🧮 Basic and scientific calculator modes
+          - 🌙 Beautiful dark theme with glass morphism
+          - 📚 Calculation history with timestamps
+          - 💾 Memory operations (MC, MR, MS, M+, M-)
+          - ⌨️ Full keyboard support
+          - 🪟 Custom frameless window design
+          
+          ### 🔧 System Requirements:
+          - Windows 10/11
+          - 64-bit architecture
+          
+          Choose the download that works best for you!
+        draft: false
+        prerelease: false
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
